@@ -17,6 +17,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Prepare writable output directory
+        run: mkdir -p dist
+
       - uses: Platane/snk@v3
         with:
           github_user_name: ${{ github.repository_owner }}

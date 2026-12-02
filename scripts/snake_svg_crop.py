@@ -1,5 +1,7 @@
 import argparse
+import os
 import re
+import tempfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -64,13 +66,33 @@ def crop_svg(svg_text):
     return ET.tostring(root, encoding="unicode")
 
 
+def crop_file(path: Path) -> None:
+    cropped = crop_svg(path.read_text())
+    temporary_path = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            dir=path.parent,
+            prefix=f".{path.name}.",
+            suffix=".tmp",
+            delete=False,
+        ) as temporary_file:
+            temporary_path = Path(temporary_file.name)
+            temporary_file.write(cropped)
+        os.replace(temporary_path, path)
+    finally:
+        if temporary_path is not None:
+            temporary_path.unlink(missing_ok=True)
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="Crop generated contribution snake SVGs to the grid bounds."
     )
     parser.add_argument("svg_files", nargs="+", type=Path)
     for path in parser.parse_args().svg_files:
-        path.write_text(crop_svg(path.read_text()))
+        crop_file(path)
 
 
 if __name__ == "__main__":
