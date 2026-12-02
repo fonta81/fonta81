@@ -32,8 +32,11 @@ Rust CLI for quickly initializing projects, built with Clap.
 
 ## Technologies
 
-![Technologies](https://skillicons.dev/icons?i=python,go,rust,js,bash,html,css,git,github,vscode&theme=dark)
+[![Technologies](https://skillicons.dev/icons?i=python,go,rust,js,bash,html,css,git&theme=dark)](https://skillicons.dev)
 
+[![Technologies](https://skillicons.dev/icons?i=github,docker,c,django,vim,vscode,react,vite&theme=dark)](https://skillicons.dev)
+
+[![Technologies](https://skillicons.dev/icons?i=nix,neovim,linux&theme=dark)](https://skillicons.dev)
 ## Most Used Languages
 
 ![](https://github-readme-stats.shion.dev/api/top-langs/?username=fonta81&theme=dark&hide_border=false&include_all_commits=false&count_private=false&layout=compact)
