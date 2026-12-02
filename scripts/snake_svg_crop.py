@@ -10,8 +10,7 @@ def _number(value):
     return f"{value:g}"
 
 
-def crop_svg(svg_text):
-    root = ET.fromstring(svg_text)
+def _grid_metrics(root):
     styles = "\n".join(
         element.text or ""
         for element in root.iter()
@@ -57,6 +56,138 @@ def crop_svg(svg_text):
     top = min(y_values) - inset_y
     width = max(x_values) + dot_width + inset_x - left
     height = max(y_values) + dot_height + inset_y - top
+    x_origins = [x - inset_x for x in x_values]
+    y_origins = [y - inset_y for y in y_values]
+    return (
+        dot_width,
+        dot_height,
+        cell_pitch,
+        x_origins,
+        y_origins,
+        left,
+        top,
+        width,
+        height,
+    )
+
+
+def _matching_brace(text, opening_brace):
+    depth = 0
+    for index in range(opening_brace, len(text)):
+        if text[index] == "{":
+            depth += 1
+        elif text[index] == "}":
+            depth -= 1
+            if depth == 0:
+                return index
+    raise ValueError("SVG contains an incomplete snake CSS rule")
+
+
+def _nearest_origin(value, origins):
+    return min(origins, key=lambda origin: abs(value - origin))
+
+
+def _constrain_snake_css(css, x_origins, y_origins):
+    rule_pattern = re.compile(r"@keyframes\s+s\d+\s*\{|\.s\.s\d+\s*\{")
+    translation_pattern = re.compile(
+        r"translate\(\s*(-?(?:\d+(?:\.\d*)?|\.\d+))px\s*,\s*"
+        r"(-?(?:\d+(?:\.\d*)?|\.\d+))px\s*\)"
+    )
+    chunks = []
+    cursor = 0
+    for match in rule_pattern.finditer(css):
+        opening_brace = match.end() - 1
+        closing_brace = _matching_brace(css, opening_brace)
+        chunks.append(css[cursor : match.start()])
+        rule = css[match.start() : closing_brace + 1]
+
+        def constrain_translation(translation):
+            x = _nearest_origin(float(translation.group(1)), x_origins)
+            y = _nearest_origin(float(translation.group(2)), y_origins)
+            return f"translate({_number(x)}px,{_number(y)}px)"
+
+        constrained_rule, replacements = translation_pattern.subn(
+            constrain_translation, rule
+        )
+        if rule.count("translate(") != replacements:
+            raise ValueError("SVG contains an unsupported snake translation")
+        chunks.append(constrained_rule)
+        cursor = closing_brace + 1
+    chunks.append(css[cursor:])
+    return "".join(chunks)
+
+
+def constrain_snake(svg_text):
+    root = ET.fromstring(svg_text)
+    (
+        dot_width,
+        dot_height,
+        cell_pitch,
+        x_origins,
+        y_origins,
+        _,
+        _,
+        _,
+        _,
+    ) = _grid_metrics(root)
+    snake_rectangles = [
+        element
+        for element in root.iter()
+        if element.tag.rsplit("}", 1)[-1] == "rect"
+        and "s" in element.get("class", "").split()
+    ]
+    if not snake_rectangles:
+        return svg_text
+
+    for element in root.iter():
+        if element.tag.rsplit("}", 1)[-1] != "style" or element.text is None:
+            continue
+        element.text = _constrain_snake_css(element.text, x_origins, y_origins)
+
+    for rectangle in snake_rectangles:
+        try:
+            width = float(rectangle.attrib["width"])
+            height = float(rectangle.attrib["height"])
+        except (KeyError, ValueError) as error:
+            raise ValueError("SVG snake segments must define valid dimensions") from error
+        if width <= 0 or height <= 0:
+            raise ValueError("SVG snake segments must have positive dimensions")
+
+        scale = min(1, dot_width / width, dot_height / height)
+        width *= scale
+        height *= scale
+        rectangle.set("x", _number((cell_pitch - width) / 2))
+        rectangle.set("y", _number((cell_pitch - height) / 2))
+        rectangle.set("width", _number(width))
+        rectangle.set("height", _number(height))
+        for radius in ("rx", "ry"):
+            if radius in rectangle.attrib:
+                try:
+                    value = float(rectangle.attrib[radius]) * scale
+                except ValueError as error:
+                    raise ValueError(
+                        "SVG snake segments must define valid corner radii"
+                    ) from error
+                max_radius = width / 2 if radius == "rx" else height / 2
+                rectangle.set(radius, _number(min(value, max_radius)))
+
+    ET.register_namespace("", "http://www.w3.org/2000/svg")
+    return ET.tostring(root, encoding="unicode")
+
+
+def crop_svg(svg_text):
+    root = ET.fromstring(svg_text)
+    (
+        _,
+        _,
+        _,
+        _,
+        _,
+        left,
+        top,
+        width,
+        height,
+    ) = _grid_metrics(root)
 
     root.set("viewBox", " ".join(map(_number, (left, top, width, height))))
     root.set("width", _number(width))
@@ -67,7 +198,7 @@ def crop_svg(svg_text):
 
 
 def crop_file(path: Path) -> None:
-    cropped = crop_svg(path.read_text())
+    cropped = crop_svg(constrain_snake(path.read_text()))
     temporary_path = None
     try:
         with tempfile.NamedTemporaryFile(
