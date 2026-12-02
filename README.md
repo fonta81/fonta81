@@ -49,8 +49,9 @@ Rust CLI for quickly initializing projects, built with Clap.
   <img alt="Animated GitHub contribution snake" src="https://raw.githubusercontent.com/fonta81/fonta81/output/github-contribution-grid-snake.svg" width="100%">
 </picture>
 
-## GitHub
+## contacts
 
-[GitHub Profile](https://github.com/fonta81)
+
+[![Technologies](https://skillicons.dev/icons?i=linkedin&theme=dark)](https://www.linkedin.com/in/mateocortina) [![Technologies](https://skillicons.dev/icons?i=github&theme=dark)](https://github.com/fonta81)
 
 </div>
