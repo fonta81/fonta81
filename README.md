@@ -1,3 +1,5 @@
+<div align="center">
+
 # Hi, I'm Mateo Cortina
 
 <img src="https://giffiles.alphacoders.com/377/37708.gif" width="80%" />
@@ -6,9 +8,9 @@ Generalist software developer focused on building practical tools and functional
 
 ## About Me
 
-- I develop applications and tools with Python, Go, Rust, and JavaScript.
-- I build automation and configuration solutions for Linux environments.
-- I'm interested in backend development, command-line interfaces, and web development.
+  I develop applications and tools with Python, Go, Rust, and JavaScript.
+  I build automation and configuration solutions for Linux environments.
+  I'm interested in backend development, command-line interfaces, and web development.
 
 ## Featured Projects
 
@@ -36,6 +38,16 @@ Rust CLI for quickly initializing projects, built with Clap.
 
 ![](https://github-readme-stats.shion.dev/api/top-langs/?username=fonta81&theme=dark&hide_border=false&include_all_commits=false&count_private=false&layout=compact)
 
+## Contribution Snake
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/fonta81/fonta81/output/github-contribution-grid-snake-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/fonta81/fonta81/output/github-contribution-grid-snake.svg">
+  <img alt="Animated GitHub contribution snake" src="https://raw.githubusercontent.com/fonta81/fonta81/output/github-contribution-grid-snake.svg" width="100%">
+</picture>
+
 ## GitHub
 
-[Perfil de GitHub](https://github.com/fonta81)
+[GitHub Profile](https://github.com/fonta81)
+
+</div>
